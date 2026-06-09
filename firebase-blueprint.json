@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public user profile details.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string", "description": "Base64 encoded profile image thumbnail" },
+        "status": { "type": "string", "enum": ["online", "offline"] },
+        "lastActive": { "type": "timestamp" }
+      },
+      "required": ["displayName", "photoURL", "status", "lastActive"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "A private chat room.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the room" },
+        "ownerId": { "type": "string", "description": "UID of the room creator" },
+        "createdAt": { "type": "timestamp", "description": "Creation timestamp" }
+      },
+      "required": ["name", "ownerId", "createdAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "A member of a chat room.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["owner", "member"] },
+        "joinedAt": { "type": "timestamp" }
+      },
+      "required": ["role", "joinedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "An end-to-end encrypted message.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "encryptedContent": { "type": "string", "description": "Base64 encoded ciphertext" },
+        "iv": { "type": "string", "description": "Base64 encoded Initialization Vector" },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["senderId", "senderName", "encryptedContent", "iv", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public profiles and status indicators of users."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Chat rooms."
+    },
+    "/rooms/{roomId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Access control lists for rooms."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "E2EE messages within a room."
+    }
+  }
+}
